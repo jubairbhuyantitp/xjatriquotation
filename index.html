@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>X Jatri Flight Quotation</title>
+
+<style>
+body{font-family:Arial;background:#f6f6f6;padding:20px;}
+.container{max-width:1050px;margin:auto;background:#fff;padding:25px;border-radius:8px;}
+.header{display:flex;justify-content:space-between;border-bottom:3px solid #f4b6c2;padding-bottom:15px;}
+.header img{height:60px;}
+.company-info{text-align:right;font-size:13px;}
+
+.entry{background:#fff0f5;padding:15px;border-radius:6px;margin-top:20px;}
+.entry label{font-weight:bold;font-size:13px;}
+.entry input,.entry select{width:100%;padding:7px;margin:5px 0 10px;}
+
+button{background:#e75480;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;}
+button:hover{background:#d6416f;}
+
+.print-table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13px;}
+.print-table th,.print-table td{border:1px solid #ccc;padding:8px;vertical-align:top;}
+.print-table th{background:#e75480;color:#fff;}
+
+.price-col{text-align:right;font-weight:bold;white-space:nowrap;}
+.actions{text-align:center;margin-top:20px;}
+
+.terms-box{margin-top:25px;border:1px solid #999;padding:15px;border-radius:6px;font-size:13px;}
+footer{margin-top:20px;font-size:12px;border-top:1px solid #ccc;padding-top:10px;}
+
+@media print{.entry,.actions,.no-print{display:none;}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+<a href="https://ibb.co.com/nMpQPWmz"><img src="https://i.ibb.co.com/b5tNbfmz/logo.jpg" alt="logo" border="0"></a>
+<div class="company-info">
+Holding No. Kha- 213/2, 213/3 and 213,<br>
+5 Bir Uttam Rafiqul Islam Ave, Dhaka 1212Dhaka, Bangladesh<br>
+📞 +8801844-224391 / +8801844-224393
+</div>
+</div>
+
+<!-- CUSTOMER INFO -->
+<div style="margin-top:15px">
+<b>Customer:</b> <span id="showCustomer"></span><br>
+<b>Route:</b> <span id="showRoute"></span>
+</div>
+
+<!-- ENTRY -->
+<div class="entry">
+
+<label>Customer Name</label><input id="customer">
+<label>Route</label><input id="route">
+<label>Fare Validity</label><input id="fareValid">
+
+<label>Trip Type</label>
+<select id="tripType" onchange="toggleReturn()">
+<option value="oneway">One Way</option>
+<option value="round">Round Trip</option>
+</select>
+
+<label>Flight Title</label><input id="title">
+
+<label>Departure Sector</label><input id="sector">
+<label>Departure Date</label><input id="date">
+<label>Departure Airline</label><input id="airline">
+<label>Departure Transit</label><input id="transit">
+
+<label>Baggage</label><input id="baggage">
+
+<div id="returnBox" style="display:none;border:1px dashed #e75480;padding:10px">
+<b>Return Flight</b><br><br>
+<label>Return Sector</label><input id="r_sector">
+<label>Return Date</label><input id="r_date">
+<label>Return Airline</label><input id="r_airline">
+<label>Return Transit</label><input id="r_transit">
+</div>
+
+<label>Ticket Changeable?</label><input id="changeable">
+<label>Ticket Cancelable?</label><input id="cancelable">
+
+<h4>Passenger Count & Fare</h4>
+
+<label>Adult Fare</label><input id="adultFare" type="number">
+<label>Adult Count</label><input id="adultCount" type="number" value="1">
+
+<label>Child Fare</label><input id="childFare" type="number" value="0">
+<label>Child Count</label><input id="childCount" type="number" value="0">
+
+<label>Infant Fare</label><input id="infantFare" type="number" value="0">
+<label>Infant Count</label><input id="infantCount" type="number" value="0">
+
+<button onclick="addFlight()">➕ Add Flight Option</button>
+</div>
+
+<!-- TABLE -->
+<table class="print-table" id="flightTable">
+<thead>
+<tr>
+<th>Flight Details</th>
+<th>Fare & Conditions</th>
+<th>Total Price</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<!-- TERMS -->
+<div class="terms-box">
+    <h3>Terms & Conditions</h3>
+    <ul>
+        <li>The ticket must be issued within 48 hours after confirmation.</li>
+        <li>Group tickets are non-refundable once issued.</li>
+        <li>Fare may change any time without prior notice until confirmation.</li>
+        <li>Offered fares and seats are not guaranteed until the booking is finalized by making an applicable security deposit.</li>
+    </ul>
+</div>
+
+<div class="actions">
+<button onclick="printQuotation()">🖨 Print</button>
+</div>
+
+<footer id="footer"></footer>
+
+</div>
+
+<script>
+function v(id){return document.getElementById(id).value;}
+
+function toggleReturn(){
+document.getElementById("returnBox").style.display =
+v("tripType")==="round"?"block":"none";
+}
+
+function addFlight(){
+
+let total =
+(v("adultFare")*v("adultCount"))+
+(v("childFare")*v("childCount"))+
+(v("infantFare")*v("infantCount"));
+
+let pax =
+(+v("adultCount"))+(+v("childCount"))+(+v("infantCount"));
+
+let row=document.createElement("tr");
+
+row.innerHTML=`
+<td>
+<b>${v("title") || "Flight Option"}</b><br><br>
+
+<u>Departure</u><br>
+Route: ${v("sector")}<br>
+Date: ${v("date")}<br>
+Airline: ${v("airline")}<br>
+Transit: ${v("transit")}
+
+${v("tripType")==="round"?`
+<br><br><u>Return</u><br>
+Route: ${v("r_sector")}<br>
+Date: ${v("r_date")}<br>
+Airline: ${v("r_airline")}<br>
+Transit: ${v("r_transit")}
+`:""}
+</td>
+
+<td>
+Baggage: ${v("baggage")}<br>
+Change: ${v("changeable")}<br>
+Cancel: ${v("cancelable")}<br><br>
+
+Passengers:<br>
+${(+v("adultCount"))>0?`Adult ${v("adultCount")} (${(+v("adultFare")).toLocaleString("en-BD")} BDT)<br>`:""}
+${(+v("childCount"))>0?`Child ${v("childCount")} (${(+v("childFare")).toLocaleString("en-BD")} BDT)<br>`:""}
+${(+v("infantCount"))>0?`Infant ${v("infantCount")} (${(+v("infantFare")).toLocaleString("en-BD")} BDT)<br>`:""}
+Total Pax: ${pax}
+</td>
+
+<td class="price-col">
+${total.toLocaleString("en-BD")} BDT<br><br>
+<button class="no-print" onclick="this.closest('tr').remove()">❌</button>
+</td>
+`;
+
+document.querySelector("#flightTable tbody").appendChild(row);
+}
+
+function printQuotation(){
+showCustomer.innerText=v("customer");
+showRoute.innerText=v("route");
+footer.innerText="Fare Validity: "+v("fareValid")+" | Xjatri Reservation";
+window.print();
+}
+</script>
+
+</body>
+</html>
